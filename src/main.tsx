@@ -14,6 +14,7 @@ import dayjs from 'dayjs'
 import 'dayjs/locale/fi'
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider'
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs'
+import TrainingCalendar from './components/TrainingCalendar.tsx'
 
 dayjs.locale('fi')
 
@@ -24,6 +25,7 @@ const router = createBrowserRouter([
     children: [
       { index: true, element: <CustomerList /> },
       { path: 'trainings', element: <TrainingList /> },
+      { path: 'calendar', element: <TrainingCalendar /> }
     ],
   },
 ])
