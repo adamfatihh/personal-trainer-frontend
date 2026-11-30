@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Alert, Box, Button, Snackbar } from '@mui/material'
+import { Alert, Box, Button, Snackbar, Stack } from '@mui/material'
+import FileDownloadIcon from '@mui/icons-material/FileDownload'
 import AddIcon from '@mui/icons-material/Add'
 import DeleteIcon from '@mui/icons-material/Delete'
 import EditIcon from '@mui/icons-material/Edit'
@@ -8,6 +9,7 @@ import {
   DataGrid,
   GridActionsCell,
   GridActionsCellItem,
+  useGridApiRef,
 } from '@mui/x-data-grid'
 import type { GridColDef } from '@mui/x-data-grid'
 import {
@@ -25,6 +27,16 @@ function getErrorMessage(err: unknown): string {
   return err instanceof Error ? err.message : 'Something went wrong'
 }
 
+const exportFields = [
+  'firstname',
+  'lastname',
+  'streetaddress',
+  'postcode',
+  'city',
+  'email',
+  'phone',
+]
+
 function CustomerList() {
   const [customers, setCustomers] = useState<Customer[]>([])
   const [loading, setLoading] = useState(true)
@@ -33,6 +45,8 @@ function CustomerList() {
   const [customerDialogOpen, setCustomerDialogOpen] = useState(false)
   const [editedCustomer, setEditedCustomer] = useState<Customer | null>(null)
   const [trainingCustomer, setTrainingCustomer] = useState<Customer | null>(null)
+
+  const apiRef = useGridApiRef()
 
   const loadCustomers = useCallback(async () => {
     try {
@@ -47,6 +61,15 @@ function CustomerList() {
   useEffect(() => {
     loadCustomers()
   }, [loadCustomers])
+
+  const handleExportCsv = () => {
+    apiRef.current?.exportDataAsCsv({
+      fileName: 'customers',
+      fields: exportFields,
+      delimiter: ';',
+      utf8WithBom: true,
+    })
+  }
 
   const openAddDialog = () => {
     setEditedCustomer(null)
@@ -151,11 +174,17 @@ function CustomerList() {
 
   return (
     <>
-      <Button variant="contained" startIcon={<AddIcon />} onClick={openAddDialog} sx={{ mb: 2 }}>
-        Add customer
-      </Button>
+      <Stack direction="row" spacing={2} sx={{ mb: 2 }}>
+        <Button variant="contained" startIcon={<AddIcon />} onClick={openAddDialog}>
+          Add customer
+        </Button>
+        <Button variant="outlined" startIcon={<FileDownloadIcon />} onClick={handleExportCsv}>
+          Export CSV
+        </Button>
+      </Stack>
       <Box sx={{ height: 650 }}>
         <DataGrid
+          apiRef={apiRef}
           rows={customers}
           columns={columns}
           getRowId={(row) => row._links.self.href}
