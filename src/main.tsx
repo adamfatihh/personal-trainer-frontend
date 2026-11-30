@@ -10,6 +10,12 @@ import './index.css'
 import App from './App.tsx'
 import CustomerList from './components/CustomerList.tsx'
 import TrainingList from './components/TrainingList.tsx'
+import dayjs from 'dayjs'
+import 'dayjs/locale/fi'
+import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider'
+import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs'
+
+dayjs.locale('fi')
 
 const router = createBrowserRouter([
   {
@@ -24,6 +30,8 @@ const router = createBrowserRouter([
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <RouterProvider router={router} />
+    <LocalizationProvider dateAdapter={AdapterDayjs} adapterLocale="fi">
+      <RouterProvider router={router} />
+    </LocalizationProvider>
   </StrictMode>,
 )
